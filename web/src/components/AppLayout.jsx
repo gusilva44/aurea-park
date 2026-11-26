@@ -1,5 +1,8 @@
 import * as Icons from 'lucide-react'
+import { Bell, Search } from 'lucide-react'
 import { menu } from '../data/mockData'
+
+import logo from "../assets/logo.png"
 
 const labels = { public: 'Visão pública', client: 'Área do cliente', admin: 'Administração' }
 const navigationLabels = {
@@ -13,7 +16,7 @@ export function AppLayout({ mode, page, onNavigate, onModeChange, children }) {
     <div className="app-shell">
       <aside className="sidebar">
         <button className="brand" onClick={() => onNavigate('home', 'public')}>
-          <span className="brand-mark">A</span>
+          <img src={logo} style={{ width: "40%", backgroundColor: "none" }}/>
           <span>
             <strong>
               AUREA
@@ -52,6 +55,7 @@ export function AppLayout({ mode, page, onNavigate, onModeChange, children }) {
       <section className="shell">
         <header className="topbar">
           <div className="search">
+            <Search size={18} strokeWidth={1.8} aria-hidden="true" />
             ⌕ <input placeholder="Busque telas, produtos, atrações..." />
           </div>
           <div className="top-actions">
@@ -62,7 +66,11 @@ export function AppLayout({ mode, page, onNavigate, onModeChange, children }) {
                 </option>
               ))}
             </select>
-            <button onClick={() => onNavigate('notifications', 'client')}>♧</button>
+            <button 
+            style={{ display: 'flex', alignItems: "center", justifyContent: "center"}}
+            onClick={() => onNavigate('notifications', 'client')}>
+              <Bell size={19} strokeWidth={1.8} aria-hidden="true" />
+            </button>
             <span className="avatar">AP</span>
           </div>
         </header>

@@ -10,6 +10,7 @@ $bg: #f5f8fc;
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   background: $bg;
@@ -18,51 +19,61 @@ body {
     14px/1.55 'DM Sans',
     sans-serif;
 }
+
 button,
 input,
 select,
 textarea {
   font: inherit;
 }
+
 button {
   cursor: pointer;
 }
+
 h1,
 h2,
 h3,
 p {
   margin-top: 0;
 }
+
 h1,
 h2,
 h3 {
   font-family: Outfit, sans-serif;
 }
+
 p {
   color: $muted;
 }
+
 h1 {
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.1;
   margin-bottom: 8px;
 }
+
 h2 {
   font-size: 26px;
 }
+
 h3 {
   font-size: 18px;
   margin-bottom: 7px;
 }
+
 .app-shell {
   min-height: 100vh;
   display: flex;
 }
+
 .sidebar {
   width: 252px;
   flex: none;
   background: $navy;
   color: white;
-  padding: 24px 14px;
+  padding: 18px 14px;
   position: sticky;
   height: 100vh;
   top: 0;
@@ -294,6 +305,7 @@ h3 {
   gap: 18px;
 }
 .grid.two {
+  margin: 20px 0px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .grid.four {

@@ -12,7 +12,7 @@ export default function App() {
         mode={app.mode}
         page={app.page}
         onNavigate={app.navigate}
-        onModeChange={app.changeMode}
+        onModeChange={(mode) => mode === 'client' && !app.user ? app.navigate('account') : app.changeMode(mode)}
       >
         <PageRouter {...app} />
       </AppLayout>
