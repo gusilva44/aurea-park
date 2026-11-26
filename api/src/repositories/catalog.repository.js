@@ -1,0 +1,2 @@
+﻿import { pool } from '../db/connection.js'
+export const catalogRepository = { async plans(){const [r]=await pool.execute('SELECT id,code,name,description,price FROM plans WHERE active=1 ORDER BY price');return r}, async products(){const [r]=await pool.execute('SELECT id,name,category,price,icon FROM products WHERE active=1 ORDER BY name');return r}, async attractions(){const [r]=await pool.execute('SELECT id,name,type,status,opening_hours AS time FROM attractions WHERE active=1 ORDER BY name');return r} }

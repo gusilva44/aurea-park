@@ -1,0 +1,8 @@
+﻿import { userRepository } from '../repositories/user.repository.js'
+import { catalogRepository } from '../repositories/catalog.repository.js'
+import { AppError, asyncHandler } from '../utils/errors.js'
+import { authService } from '../services/auth.service.js'
+const cookieOptions={httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',maxAge:7*24*60*60*1000}
+export const authController={register:asyncHandler(async(req,res)=>{const result=await authService.register(req.body);res.cookie('session',result.token,cookieOptions).status(201).json({user:result.user,membership:result.membership})}),login:asyncHandler(async(req,res)=>{const result=await authService.login(req.body);res.cookie('session',result.token,cookieOptions).json({user:result.user})}),logout:asyncHandler(async(_req,res)=>res.clearCookie('session',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax'}).status(204).end()),me:asyncHandler(async(req,res)=>res.json({user:await authService.me(req.user.sub)}))}
+export const accountController={profile:asyncHandler(async(req,res)=>res.json(await userRepository.findById(req.user.sub))),update:asyncHandler(async(req,res)=>{const {name,phone}=req.body;if(!name)throw new AppError('Nome obrigatório.',400);res.json(await userRepository.update(req.user.sub,{name,phone}))})}
+export const catalogController={plans:asyncHandler(async(_req,res)=>res.json(await catalogRepository.plans())),products:asyncHandler(async(_req,res)=>res.json(await catalogRepository.products())),attractions:asyncHandler(async(_req,res)=>res.json(await catalogRepository.attractions()))}
