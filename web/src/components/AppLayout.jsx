@@ -1,3 +1,4 @@
+import * as Icons from 'lucide-react'
 import { menu } from '../data/mockData'
 
 const labels = { public: 'Visão pública', client: 'Área do cliente', admin: 'Administração' }
@@ -22,19 +23,26 @@ export function AppLayout({ mode, page, onNavigate, onModeChange, children }) {
             <small>SEU LUGAR PARA VIVER MAIS</small>
           </span>
         </button>
+
         <nav>
           <span className="nav-label">{navigationLabels[mode]}</span>
-          {menu[mode].map(([id, text]) => (
-            <button
-              key={id}
-              className={`nav-item ${page === id ? 'active' : ''}`}
-              onClick={() => onNavigate(id)}
-            >
-              <i>◇</i>
-              {text}
-            </button>
-          ))}
+
+          {menu[mode].map(([id, text, iconName]) => {
+            const Icon = Icons[iconName]
+
+            return (
+              <button
+                key={id}
+                className={`nav-item ${page === id ? 'active' : ''}`}
+                onClick={() => onNavigate(id)}
+              >
+                {Icon && <Icon size={19} strokeWidth={1.8} />}
+                <span>{text}</span>
+              </button>
+            )
+          })}
         </nav>
+
         <p className="sidebar-note">
           Experiência demonstrativa
           <br />

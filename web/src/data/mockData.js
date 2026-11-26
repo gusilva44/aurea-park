@@ -1,3 +1,44 @@
+export const menu = {
+  public: [
+    ['home', 'Início', 'House'],
+    ['park', 'O parque', 'Trees'],
+    ['attractions', 'Atrações', 'FerrisWheel'],
+    ['schedule', 'Programação', 'CalendarDays'],
+    ['plans', 'Planos', 'Crown'],
+    ['tickets', 'Ingressos', 'Ticket'],
+    ['lodging', 'Chalés', 'BedDouble'],
+    ['shop', 'Loja', 'ShoppingBag'],
+    ['faq', 'Dúvidas', 'CircleHelp'],
+  ],
+
+  client: [
+    ['dashboard', 'Meu painel', 'LayoutDashboard'],
+    ['profile', 'Meu perfil', 'UserRound'],
+    ['family', 'Minha família', 'Users'],
+    ['plans', 'Planos e assinatura', 'Crown'],
+    ['wallet', 'Aurea ID', 'Wallet'],
+    ['tickets', 'Ingressos', 'Ticket'],
+    ['shop', 'Loja e pedidos', 'ShoppingBag'],
+    ['reservations', 'Reservas', 'CalendarCheck'],
+    ['benefits', 'Benefícios', 'Gift'],
+    ['notifications', 'Notificações', 'Bell'],
+  ],
+
+  admin: [
+    ['admin-dashboard', 'Visão geral', 'LayoutDashboard'],
+    ['admin-clients', 'Clientes e associados', 'Users'],
+    ['admin-plans', 'Planos e benefícios', 'Crown'],
+    ['admin-products', 'Produtos e loja', 'Package'],
+    ['admin-orders', 'Pedidos', 'ShoppingCart'],
+    ['admin-access', 'Ingressos e acessos', 'ScanLine'],
+    ['admin-reservations', 'Reservas', 'CalendarCheck'],
+    ['admin-attractions', 'Atrações', 'FerrisWheel'],
+    ['admin-comms', 'Comunicações', 'MessageSquare'],
+    ['admin-users', 'Equipe e permissões', 'ShieldCheck'],
+    ['admin-reports', 'Relatórios', 'ChartNoAxesCombined'],
+  ],
+}
+
 export const products = [
   { id: 1, name: 'Garrafa reutilizável', category: 'Acessórios', price: 29, icon: '◒' },
   { id: 2, name: 'Camiseta Aurea Park', category: 'Institucional', price: 49, icon: '♧' },
@@ -10,42 +51,3 @@ export const attractions = [
   { name: 'Parque aquático', type: 'Água', status: 'Operando', time: '9h às 17h' },
   { name: 'Espaço natureza', type: 'Natureza', status: 'Operando', time: '8h às 18h' },
 ]
-
-export const menu = {
-  public: [
-    ['home', 'Início'],
-    ['park', 'O parque'],
-    ['attractions', 'Atrações'],
-    ['schedule', 'Programação'],
-    ['plans', 'Planos'],
-    ['tickets', 'Ingressos'],
-    ['lodging', 'Chalés'],
-    ['shop', 'Loja'],
-    ['faq', 'Dúvidas'],
-  ],
-  client: [
-    ['dashboard', 'Meu painel'],
-    ['profile', 'Meu perfil'],
-    ['family', 'Minha família'],
-    ['plans', 'Planos e assinatura'],
-    ['wallet', 'Aurea ID'],
-    ['tickets', 'Ingressos'],
-    ['shop', 'Loja e pedidos'],
-    ['reservations', 'Reservas'],
-    ['benefits', 'Benefícios'],
-    ['notifications', 'Notificações'],
-  ],
-  admin: [
-    ['admin-dashboard', 'Visão geral'],
-    ['admin-clients', 'Clientes e associados'],
-    ['admin-plans', 'Planos e benefícios'],
-    ['admin-products', 'Produtos e loja'],
-    ['admin-orders', 'Pedidos'],
-    ['admin-access', 'Ingressos e acessos'],
-    ['admin-reservations', 'Reservas'],
-    ['admin-attractions', 'Atrações'],
-    ['admin-comms', 'Comunicações'],
-    ['admin-users', 'Equipe e permissões'],
-    ['admin-reports', 'Relatórios'],
-  ],
-}

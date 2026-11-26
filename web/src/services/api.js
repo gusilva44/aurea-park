@@ -9,7 +9,7 @@ async function request(path, options = {}) {
   return response.status === 204 ? null : response.json()
 }
 
-// As telas usam dados de demonstração por enquanto. Substitua-os por estes métodos ao conectar a API.
+
 export const api = {
   auth: {
     login: (credentials) =>
