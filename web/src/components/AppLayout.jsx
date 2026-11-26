@@ -1,0 +1,71 @@
+import { menu } from '../data/mockData'
+
+const labels = { public: 'Visão pública', client: 'Área do cliente', admin: 'Administração' }
+const navigationLabels = {
+  public: 'Explore o parque',
+  client: 'Sua experiência',
+  admin: 'Operação',
+}
+
+export function AppLayout({ mode, page, onNavigate, onModeChange, children }) {
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <button className="brand" onClick={() => onNavigate('home', 'public')}>
+          <span className="brand-mark">A</span>
+          <span>
+            <strong>
+              AUREA
+              <br />
+              PARK
+            </strong>
+            <small>SEU LUGAR PARA VIVER MAIS</small>
+          </span>
+        </button>
+        <nav>
+          <span className="nav-label">{navigationLabels[mode]}</span>
+          {menu[mode].map(([id, text]) => (
+            <button
+              key={id}
+              className={`nav-item ${page === id ? 'active' : ''}`}
+              onClick={() => onNavigate(id)}
+            >
+              <i>◇</i>
+              {text}
+            </button>
+          ))}
+        </nav>
+        <p className="sidebar-note">
+          Experiência demonstrativa
+          <br />
+          Aurea Park
+        </p>
+      </aside>
+      <section className="shell">
+        <header className="topbar">
+          <div className="search">
+            ⌕ <input placeholder="Busque telas, produtos, atrações..." />
+          </div>
+          <div className="top-actions">
+            <select value={mode} onChange={(event) => onModeChange(event.target.value)}>
+              {Object.entries(labels).map(([value, text]) => (
+                <option key={value} value={value}>
+                  {text}
+                </option>
+              ))}
+            </select>
+            <button onClick={() => onNavigate('notifications', 'client')}>♧</button>
+            <span className="avatar">AP</span>
+          </div>
+        </header>
+        <main className="content">
+          {children}
+          <footer>
+            Protótipo de interface. Pagamentos, QR Codes, controle de acesso, estoque, reservas e
+            dados ainda são simulados.
+          </footer>
+        </main>
+      </section>
+    </div>
+  )
+}
