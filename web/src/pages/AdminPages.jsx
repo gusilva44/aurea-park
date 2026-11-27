@@ -1,5 +1,5 @@
-import { attractions } from '../data/mockData'
 import { Button, Card, EmptyState, ListRow, PageHeader } from '../components/ui'
+import { api } from '../services/api'
 
 const titles = {
   'admin-dashboard': 'Painel geral da operação',
@@ -15,11 +15,22 @@ const titles = {
   'admin-reports': 'Relatórios',
 }
 
-export function AdminPage({ page, products, setProducts, orders, reservations, navigate, notify }) {
+export function AdminPage({
+  page,
+  products,
+  setProducts,
+  orders,
+  reservations,
+  attractions,
+  setAttractions,
+  navigate,
+  notify,
+  setModal,
+}) {
   if (page === 'admin-dashboard')
     return <AdminDashboard orders={orders} reservations={reservations} navigate={navigate} />
   if (page === 'admin-reports') return <ReportsPage />
-  const rows = getRows(page, { products, orders, reservations })
+  const rows = getRows(page, { products, orders, reservations, attractions })
   return (
     <>
       <PageHeader
@@ -29,21 +40,25 @@ export function AdminPage({ page, products, setProducts, orders, reservations, n
         action={
           page === 'admin-products' ? (
             <Button
-              onClick={() => {
-                setProducts((items) => [
-                  ...items,
-                  {
-                    id: Date.now(),
-                    name: 'Novo produto',
-                    category: 'Institucional',
-                    price: 0,
-                    icon: '◉',
-                  },
-                ])
-                notify('Produto demonstrativo criado.')
-              }}
+              onClick={() =>
+                setModal({
+                  title: 'Cadastrar produto',
+                  content: <ProductForm {...{ setProducts, setModal, notify }} />,
+                })
+              }
             >
               + Novo produto
+            </Button>
+          ) : page === 'admin-attractions' ? (
+            <Button
+              onClick={() =>
+                setModal({
+                  title: 'Cadastrar atração',
+                  content: <AttractionForm {...{ setAttractions, setModal, notify }} />,
+                })
+              }
+            >
+              + Nova atração
             </Button>
           ) : null
         }
@@ -67,6 +82,85 @@ export function AdminPage({ page, products, setProducts, orders, reservations, n
         )}
       </Card>
     </>
+  )
+}
+
+const readImage = (file) =>
+  new Promise((resolve, reject) => {
+    if (!file) return resolve(null)
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'))
+    reader.readAsDataURL(file)
+  })
+
+function ProductForm({ setProducts, setModal, notify }) {
+  return (
+    <CatalogForm
+      fields={[
+        ['name', 'Nome', 'text'],
+        ['category', 'Categoria', 'text'],
+        ['price', 'Preço', 'number'],
+        ['stock', 'Estoque', 'number'],
+      ]}
+      onSubmit={async (data) => {
+        const product = await api.admin.createProduct(data)
+        setProducts((items) => [...items, product])
+        setModal(null)
+        notify('Produto cadastrado e publicado na loja.')
+      }}
+    />
+  )
+}
+
+function AttractionForm({ setAttractions, setModal, notify }) {
+  return (
+    <CatalogForm
+      fields={[
+        ['name', 'Nome', 'text'],
+        ['type', 'Tipo', 'text'],
+        ['time', 'Horário', 'text'],
+        ['status', 'Status', 'text'],
+      ]}
+      onSubmit={async (data) => {
+        const attraction = await api.admin.createAttraction(data)
+        setAttractions((items) => [...items, attraction])
+        setModal(null)
+        notify('Atração cadastrada e publicada no catálogo.')
+      }}
+    />
+  )
+}
+
+function CatalogForm({ fields, onSubmit }) {
+  const submit = async (event) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    const imageData = await readImage(form.elements.image.files[0])
+    await onSubmit({ ...data, imageData })
+  }
+  return (
+    <form
+      className="form-grid"
+      onSubmit={(event) => submit(event).catch((error) => alert(error.message))}
+    >
+      {fields.map(([name, label, type]) => (
+        <label key={name}>
+          {label}
+          <input name={name} type={type} min={type === 'number' ? '0' : undefined} required />
+        </label>
+      ))}
+      <label className="full">
+        Descrição
+        <textarea name="description" placeholder="Descreva a experiência ou produto" />
+      </label>
+      <label className="full">
+        Foto
+        <input name="image" type="file" accept="image/png,image/jpeg,image/webp" />
+      </label>
+      <Button>Publicar</Button>
+    </form>
   )
 }
 
@@ -128,7 +222,7 @@ function ReportsPage() {
     </>
   )
 }
-function getRows(page, { products, orders, reservations }) {
+function getRows(page, { products, orders, reservations, attractions }) {
   if (page === 'admin-products')
     return products.map((item) => [item.name, `${item.category} · R$ ${item.price},00`, 'Ativo'])
   if (page === 'admin-orders') return orders.map((item) => [item.id, item.item, item.status])

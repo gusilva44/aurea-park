@@ -1,5 +1,6 @@
-import { attractions } from '../data/mockData'
 import { Button, Card, PageHeader } from '../components/ui'
+import { AppIcon } from '../components/icons'
+import { api } from '../services/api'
 
 const images = {
   water:
@@ -12,9 +13,9 @@ const images = {
 
 export function HomePage({ navigate }) {
   const cards = [
-    ['◈', 'Ingressos', 'Planeje uma visita especial.', 'tickets'],
-    ['♧', 'Seja associado', 'Planos individuais e familiares.', 'plans'],
-    ['⌂', 'Hospede-se', 'Descanso nos chalés.', 'lodging'],
+    ['Ticket', 'Ingressos', 'Planeje uma visita especial.', 'tickets'],
+    ['Crown', 'Seja associado', 'Planos individuais e familiares.', 'plans'],
+    ['BedDouble', 'Hospede-se', 'Descanso nos chalés.', 'lodging'],
   ]
   return (
     <>
@@ -45,7 +46,9 @@ export function HomePage({ navigate }) {
         <div className="grid">
           {cards.map(([icon, title, text, page]) => (
             <Card key={title}>
-              <span className="tile-icon">{icon}</span>
+              <span className="tile-icon">
+                <AppIcon name={icon} />
+              </span>
               <h3>{title}</h3>
               <p>{text}</p>
               <Button variant="ghost small" onClick={() => navigate(page)}>
@@ -92,7 +95,7 @@ function PhotoCard({ image, alt, title, text, action, label }) {
   )
 }
 
-export function PublicInfoPage({ page, navigate }) {
+export function PublicInfoPage({ page, navigate, attractions }) {
   const content = {
     park: [
       'Um parque para viver mais',
@@ -111,13 +114,20 @@ export function PublicInfoPage({ page, navigate }) {
       {page === 'attractions' ? (
         <div className="grid">
           {attractions.map((item) => (
-            <Card key={item.name}>
-              <span className="tile-icon">◉</span>
+            <Card key={item.id || item.name}>
+              {item.imagePath ? (
+                <img className="catalog-image" src={api.asset(item.imagePath)} alt={item.name} />
+              ) : (
+                <span className="tile-icon">
+                  <AppIcon name="Waves" />
+                </span>
+              )}
               <span className="pill">{item.status}</span>
               <h3>{item.name}</h3>
               <p>
                 {item.type} · {item.time}
               </p>
+              {item.description ? <p>{item.description}</p> : null}
             </Card>
           ))}
         </div>

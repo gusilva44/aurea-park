@@ -11,11 +11,13 @@ import {
   WalletPage,
 } from './ClientPages'
 import { HomePage, PublicInfoPage } from './PublicPages'
+import { AuthPage } from './AuthPage'
 
 export function PageRouter(props) {
   if (props.mode === 'admin') return <AdminPage {...props} />
   const pages = {
     home: <HomePage navigate={props.navigate} />,
+    auth: <AuthPage {...props} />,
     dashboard: <DashboardPage {...props} />,
     plans: <PlansPage {...props} />,
     shop: <ShopPage {...props} />,
@@ -27,5 +29,5 @@ export function PageRouter(props) {
     benefits: <BenefitsPage />,
     notifications: <NotificationsPage />,
   }
-  return pages[props.page] || <PublicInfoPage page={props.page} navigate={props.navigate} />
+  return pages[props.page] || <PublicInfoPage {...props} />
 }

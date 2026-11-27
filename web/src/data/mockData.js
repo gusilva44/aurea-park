@@ -40,10 +40,10 @@ export const menu = {
 }
 
 export const products = [
-  { id: 1, name: 'Garrafa reutilizável', category: 'Acessórios', price: 29, icon: '◒' },
-  { id: 2, name: 'Camiseta Aurea Park', category: 'Institucional', price: 49, icon: '♧' },
-  { id: 3, name: 'Lanche do parque', category: 'Alimentos', price: 24, icon: '◉' },
-  { id: 4, name: 'Suco natural', category: 'Bebidas', price: 12, icon: '◌' },
+  { id: 1, name: 'Garrafa reutilizável', category: 'Acessórios', price: 29, icon: 'Bottle' },
+  { id: 2, name: 'Camiseta Aurea Park', category: 'Institucional', price: 49, icon: 'Shirt' },
+  { id: 3, name: 'Lanche do parque', category: 'Alimentos', price: 24, icon: 'Sandwich' },
+  { id: 4, name: 'Suco natural', category: 'Bebidas', price: 12, icon: 'CupSoda' },
 ]
 
 export const attractions = [
