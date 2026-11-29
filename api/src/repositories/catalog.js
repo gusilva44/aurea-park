@@ -4,6 +4,7 @@ const withImagePath = (resource, row) => ({
   ...row,
   hasImage: Boolean(row.hasImage),
   imagePath: row.hasImage ? `/${resource}/${row.id}/image` : null,
+  imageUrl: row.imageUrl || null,
 });
 
 export const catalogRepository = {
@@ -16,7 +17,7 @@ export const catalogRepository = {
 
   async products() {
     const [rows] = await pool.execute(
-      "SELECT id, name, category, price, icon, image_data IS NOT NULL AS hasImage FROM products WHERE active = 1 ORDER BY name",
+      "SELECT id, name, category, description, price, stock, icon, image_url AS imageUrl, image_data IS NOT NULL AS hasImage FROM products WHERE active = 1 ORDER BY name",
     );
     return rows.map((row) => withImagePath("products", row));
   },
@@ -44,7 +45,7 @@ export const catalogRepository = {
       ],
     );
     const [rows] = await pool.execute(
-      "SELECT id, name, category, price, icon, image_data IS NOT NULL AS hasImage FROM products WHERE id = ?",
+      "SELECT id, name, category, description, price, stock, icon, image_url AS imageUrl, image_data IS NOT NULL AS hasImage FROM products WHERE id = ?",
       [result.insertId],
     );
     return withImagePath("products", rows[0]);

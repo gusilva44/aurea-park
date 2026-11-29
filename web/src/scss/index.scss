@@ -78,6 +78,11 @@ h3 {
   height: 100vh;
   top: 0;
   overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 .shell {
   flex: 1;
@@ -367,6 +372,36 @@ h3 {
 .photos .card > div {
   padding: 20px;
 }
+.park-intro,
+.park-story,
+.park-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 20px;
+  background: white;
+}
+.park-intro img,
+.park-story img,
+.park-values img {
+  width: 100%;
+  min-height: 280px;
+  height: 100%;
+  object-fit: cover;
+}
+.park-intro > div,
+.park-story > div,
+.park-values > div {
+  align-self: center;
+  padding: 36px;
+}
+.park-story img {
+  order: 2;
+}
+.park-values {
+  grid-template-columns: 0.9fr 1.1fr;
+}
 .metric small,
 .metric span,
 .line small {
@@ -573,6 +608,259 @@ h3 {
 }
 .modal .digital-ticket {
   box-shadow: none;
+}
+
+.cart-modal {
+  display: grid;
+  gap: 16px;
+}
+
+.cart-intro,
+.cart-summary,
+.cart-item,
+.quantity-control {
+  display: flex;
+  align-items: center;
+}
+
+.cart-intro {
+  justify-content: space-between;
+  color: $muted;
+  font-size: 13px;
+}
+
+.text-button,
+.remove-item {
+  border: 0;
+  background: transparent;
+  color: $blue;
+  font-weight: 700;
+}
+
+.cart-items {
+  display: grid;
+  gap: 10px;
+}
+
+.cart-item {
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid $line;
+}
+
+.cart-item img,
+.cart-item-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 12px;
+}
+
+.cart-item img {
+  object-fit: cover;
+}
+
+.cart-item-icon {
+  display: grid;
+  place-items: center;
+  background: #edf4fc;
+  color: $blue;
+}
+
+.cart-item-info {
+  display: grid;
+  min-width: 0;
+}
+
+.cart-item-info small {
+  color: $muted;
+}
+
+.cart-item-info strong {
+  margin-top: 4px;
+  color: $navy;
+}
+
+.cart-item-actions {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.quantity-control {
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 9px;
+  background: white;
+}
+
+.quantity-control button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  background: #f4f8fd;
+  color: $blue;
+}
+
+.quantity-control span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.remove-item {
+  font-size: 12px;
+}
+
+.cart-summary {
+  justify-content: space-between;
+  padding: 15px 0 2px;
+  border-top: 1px dashed #cbd9e8;
+  color: $muted;
+}
+
+.cart-summary strong {
+  color: $navy;
+  font-family: 'Outfit', sans-serif;
+  font-size: 21px;
+}
+
+.cart-note {
+  margin: -4px 0 0;
+  color: $muted;
+  font-size: 12px;
+}
+
+.product-image-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #e9f0f8;
+}
+
+.product-image-button .catalog-image {
+  display: block;
+  transition: transform .25s ease;
+}
+
+.product-image-button span {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #092b65df;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.product-image-button:hover .catalog-image,
+.product-image-button:focus-visible .catalog-image {
+  transform: scale(1.04);
+}
+
+.product-image-button:hover span,
+.product-image-button:focus-visible span {
+  opacity: 1;
+}
+
+.product-preview {
+  display: grid;
+  gap: 9px;
+}
+
+.product-preview img {
+  width: 100%;
+  max-height: 62vh;
+  border-radius: 14px;
+  object-fit: contain;
+  background: #edf4fb;
+}
+
+.product-preview h3,
+.product-preview p {
+  margin: 0;
+}
+
+.product-preview small {
+  color: $blue;
+  font-weight: 700;
+}
+
+.access-validator {
+  display: grid;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.access-validator h3,
+.access-validator p {
+  margin: 0;
+}
+
+.access-validator p {
+  color: $muted;
+}
+
+.access-actions,
+.access-actions form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.access-actions {
+  flex-wrap: wrap;
+}
+
+.access-actions form {
+  flex: 1 1 300px;
+}
+
+.access-actions input {
+  min-width: 0;
+  flex: 1;
+}
+
+.scanner-video {
+  width: min(100%, 420px);
+  max-height: 320px;
+  border-radius: 14px;
+  background: #071b3d;
+  object-fit: cover;
+}
+
+.scanner-video.hidden {
+  display: none;
+}
+
+.form-message,
+.validation-result {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.form-message,
+.validation-result.error {
+  background: #fff1f0;
+  color: #ad271e !important;
+}
+
+.validation-result.success {
+  background: #e9f8ec;
+  color: #126e32;
+  font-weight: 700;
 }
 .digital-ticket.inactive {
   filter: grayscale(0.55);
@@ -823,6 +1111,230 @@ h3 {
   font-style: normal;
   margin: 22px 0 13px;
 }
+
+.membership-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.membership-actions .document-actions {
+  margin: 0;
+}
+
+.membership-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 80%;
+  height: 320px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 30px 40px;
+  border: 1px solid #ffffff70;
+  border-radius: 28px;
+  box-shadow: 0 20px 42px #092b6540;
+  color: white;
+  aspect-ratio: 1.62;
+}
+
+.modal .membership-card {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.membership-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background: radial-gradient(circle at 17% -10%, #1db5ff 0, transparent 32%), linear-gradient(135deg, #0788da 0%, #0566bc 46%, #063576 100%);
+}
+
+.membership-card::after {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  top: 6%;
+  width: 252px;
+  height: 252px;
+  border: 12px solid #8bd4ff3d;
+  border-radius: 44% 56% 51% 49%;
+  content: '';
+  transform: rotate(-20deg);
+}
+
+.membership-card--familia::before {
+  background: radial-gradient(circle at 18% -10%, #ffe978 0, transparent 32%), linear-gradient(135deg, #ffac00 0%, #ffd11c 53%, #f3a000 100%);
+}
+
+.membership-card--familia::after {
+  border-color: #fff4c480;
+}
+
+.membership-card--premium-individual::before,
+.membership-card--premium-familia::before {
+  background: radial-gradient(circle at 18% -10%, #3b3b3b, transparent 34%), linear-gradient(135deg, #101010, #252525 62%, #090909);
+}
+
+.membership-card--premium-individual::after,
+.membership-card--premium-familia::after {
+  border-color: #d3a52d44;
+}
+
+.membership-wave {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  width: 132%;
+  height: 142px;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+}
+
+.membership-wave-one {
+  right: -23%;
+  bottom: -102px;
+  border-top: 15px solid #ffc52f;
+  background: #003c9238;
+}
+
+.membership-wave-two {
+  right: -26%;
+  bottom: -120px;
+  border-top: 10px solid #87e8ff;
+}
+
+.membership-card--familia .membership-wave-two {
+  border-color: #075dbd;
+}
+
+.membership-card--premium-individual .membership-wave-one,
+.membership-card--premium-familia .membership-wave-one {
+  border-color: #e7bb48;
+}
+
+.membership-card--premium-individual .membership-wave-two,
+.membership-card--premium-familia .membership-wave-two {
+  border-color: #fff0a5;
+}
+
+.membership-brand,
+.membership-info,
+.membership-qr,
+.membership-status,
+.membership-mascot {
+  position: relative;
+  z-index: 1;
+}
+
+.membership-brand {
+  grid-column: 1 / -1;
+  align-self: start;
+  display: grid;
+  width: max-content;
+  color: #ffc52f;
+  font-family: Outfit, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  line-height: .69;
+  text-shadow: 3px 3px 0 #002961, 0 0 10px #ffffff33;
+}
+
+.membership-brand b { font-size: 54px; letter-spacing: -3px; }
+.membership-brand strong { padding-left: 42px; color: white; font-size: 27px; letter-spacing: 1px; }
+
+.membership-info {
+  position: absolute;
+  z-index: 2;
+  left: 40px;
+  bottom: 37px;
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+
+.membership-tier {
+  display: inline-block;
+  margin-bottom: 15px;
+  padding: 8px 20px;
+  border: 2px solid #65d5ff;
+  border-radius: 999px;
+  background: #057cca;
+  box-shadow: inset 0 1px 0 #ffffff38, 0 5px 9px #003c694d;
+  font: 800 20px Outfit, sans-serif;
+  letter-spacing: .03em;
+}
+
+.membership-card--familia { color: #092b65; }
+.membership-card--familia .membership-tier { border-color: #e9a800; background: #ffdc43; }
+.membership-card--premium-individual .membership-tier,
+.membership-card--premium-familia .membership-tier { border-color: #efc955; background: #171717; color: #f4cc5a; }
+.membership-card--premium-individual .membership-brand,
+.membership-card--premium-familia .membership-brand { text-shadow: 2px 3px 0 #000, 0 0 9px #ffffff3d; }
+
+.membership-info small { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; opacity: .98; }
+.membership-info small i { display: block; width: 158px; height: 1px; background: currentColor; opacity: .78; }
+.membership-info strong { font: 800 25px Outfit, sans-serif; letter-spacing: .02em; }
+
+.membership-qr {
+  position: absolute;
+  z-index: 3;
+  right: 36px;
+  bottom: 35px;
+  align-self: end;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 11px;
+  background: white;
+  box-shadow: 0 4px 12px #00162d3d;
+}
+
+.membership-qr svg { display: block; }
+
+.membership-status {
+  position: absolute;
+  top: 34px;
+  right: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #ffffff27;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.membership-mascot {
+  position: absolute;
+  z-index: 0;
+  right: -4px;
+  top: 2px;
+  width: 395px;
+  height: 330px;
+  overflow: hidden;
+  opacity: .96;
+  background: transparent;
+  pointer-events: none;
+  mix-blend-mode: normal;
+}
+
+.membership-mascot img {
+  display: block;
+  width: 470px;
+  max-width: none;
+  filter: none;
+  transform: translate(-54px, -8px);
+}
+
+.membership-card--familia .membership-mascot { opacity: .96; }
+.membership-card--familia .membership-mascot img { filter: none; }
+.membership-card--premium-individual .membership-mascot,
+.membership-card--premium-familia .membership-mascot { opacity: .96; }
 .id-card h2,
 .id-card p {
   color: white;
@@ -902,6 +1414,134 @@ footer {
   z-index: 30;
   box-shadow: 0 12px 35px #082c6260;
 }
+
+// Interface mais densa para telas maiores, sem alterar o zoom do navegador.
+@media (min-width: 721px) {
+  body {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: clamp(28px, 3.3vw, 42px);
+  }
+  h2 {
+    font-size: 23px;
+  }
+  .sidebar {
+    width: 220px;
+    padding: 15px 12px;
+  }
+  .brand {
+    padding-bottom: 19px;
+  }
+  .brand strong {
+    font-size: 19px;
+  }
+  .nav-label {
+    padding-top: 11px;
+  }
+  .nav-item {
+    padding: 9px 11px;
+  }
+  .topbar {
+    height: 64px;
+    padding: 0 26px;
+  }
+  .top-actions {
+    gap: 7px;
+  }
+  .top-actions select,
+  .top-actions button {
+    padding: 8px;
+  }
+  .top-actions button {
+    width: 35px;
+    height: 35px;
+  }
+  .top-actions .logout-button {
+    padding: 0 11px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .search {
+    padding: 7px 12px;
+  }
+  .content {
+    max-width: 1420px;
+    padding: 24px 28px 54px;
+  }
+  .page-head {
+    margin-bottom: 18px;
+  }
+  .btn {
+    padding: 10px 15px;
+    border-radius: 9px;
+  }
+  .btn.small {
+    padding: 7px 10px;
+  }
+  .grid {
+    gap: 14px;
+  }
+  .card {
+    padding: 18px;
+    border-radius: 15px;
+  }
+  .tile-icon,
+  .product-icon {
+    width: 39px;
+    height: 39px;
+    margin-bottom: 11px;
+  }
+  .catalog-image {
+    height: 140px;
+    margin-bottom: 11px;
+  }
+  .metric strong {
+    font-size: 25px;
+  }
+  .form-grid {
+    gap: 13px;
+  }
+  .form-grid input,
+  .form-grid select,
+  .form-grid textarea {
+    padding: 9px 10px;
+  }
+  .id-card {
+    min-height: 215px;
+    padding: 23px;
+  }
+  .qr {
+    width: 140px;
+    height: 140px;
+  }
+  .digital-ticket {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+  .ticket-main {
+    min-height: 220px;
+    padding: 23px 27px;
+  }
+  .ticket-main h2 {
+    margin-top: 27px;
+    font-size: 27px;
+  }
+  .ticket-qr-code {
+    width: 145px;
+    height: 145px;
+  }
+  .ticket-qr-code svg {
+    width: 130px;
+    height: 130px;
+  }
+  footer {
+    margin-top: 34px;
+    padding-top: 16px;
+  }
+}
+
 @media (max-width: 1000px) {
   .sidebar {
     width: 220px;
@@ -964,6 +1604,19 @@ footer {
   .grid.two,
   .grid.four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .park-intro,
+  .park-story,
+  .park-values {
+    grid-template-columns: 1fr;
+  }
+  .park-story img {
+    order: initial;
+  }
+  .park-intro img,
+  .park-story img,
+  .park-values img {
+    min-height: 220px;
   }
 }
 @media (max-width: 520px) {
@@ -1028,4 +1681,87 @@ footer {
     flex: 1;
     justify-content: center;
   }
+}
+ .notification-row {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.notification-row small {
+  display: block;
+  margin-top: .25rem;
+}
+
+@media (max-width: 560px) {
+  .membership-card {
+    min-height: 0;
+    padding: 28px 25px;
+    border-radius: 21px;
+  }
+  .membership-brand b { font-size: 34px; }
+  .membership-brand strong { padding-left: 25px; font-size: 18px; }
+  .membership-tier { margin-bottom: 7px; padding: 4px 9px; font-size: 12px; }
+  .membership-info { left: 25px; bottom: 27px; }
+  .membership-info small { gap: 7px; font-size: 10px; }
+  .membership-info small i { width: 74px; }
+  .membership-info strong { font-size: 17px; }
+  .membership-info small,
+  .membership-info em { font-size: 10px; }
+  .membership-qr { padding: 4px; }
+  .membership-qr svg { width: 74px; height: 74px; }
+  .membership-mascot { right: 19%; top: 14px; width: 178px; height: 164px; opacity: .88; }
+  .membership-mascot img { width: 238px; transform: translate(-27px, -8px); }
+  .membership-status { top: 22px; right: 22px; font-size: 8px; }
+}
+
+@media print {
+  @page { size: 85mm 54mm; margin: 0; }
+  html,
+  body {
+    width: 85mm;
+    height: 54mm;
+    margin: 0 !important;
+    background: white !important;
+  }
+  body * { visibility: hidden !important; }
+  #aurea-membership-card,
+  #aurea-membership-card *,
+  #aurea-membership-card::before,
+  #aurea-membership-card::after { visibility: visible !important; }
+  #aurea-membership-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 85mm;
+    height: 54mm;
+    min-height: 0;
+    padding: 7mm;
+    border-radius: 4mm;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #aurea-membership-card .membership-brand b { font-size: 22pt; }
+  #aurea-membership-card .membership-brand strong { font-size: 11pt; }
+  #aurea-membership-card .membership-info { left: 7mm; bottom: 6mm; }
+  #aurea-membership-card .membership-tier { margin-bottom: 3mm; padding: 1.4mm 3mm; font-size: 9pt; }
+  #aurea-membership-card .membership-info small { gap: 3mm; font-size: 8pt; }
+  #aurea-membership-card .membership-info small i { width: 33mm; }
+  #aurea-membership-card .membership-info strong { font-size: 13pt; }
+  #aurea-membership-card .membership-qr { right: 5mm; bottom: 5mm; padding: 1.2mm; }
+  #aurea-membership-card .membership-qr svg { width: 24mm; height: 24mm; }
+  #aurea-membership-card .membership-mascot { right: -1mm; top: 0; width: 52mm; height: 48mm; opacity: .96; }
+  #aurea-membership-card .membership-mascot img { width: 62mm; transform: translate(-8mm, -1mm); }
+  #aurea-membership-card .membership-wave-one { bottom: -18mm; }
+  #aurea-membership-card .membership-wave-two { bottom: -22mm; }
 }

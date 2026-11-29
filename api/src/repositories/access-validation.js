@@ -6,11 +6,15 @@ export const accessValidationRepository = {
     try {
       await connection.beginTransaction();
       const [tickets] = await connection.execute(
-        "SELECT id, user_id, ticket_type AS type, visit_date AS date FROM tickets WHERE (qr_code = ? OR barcode = ?) AND status = 'valid' FOR UPDATE",
+        "SELECT id, user_id, ticket_type AS type, visit_date AS date, status FROM tickets WHERE qr_code = ? OR barcode = ? FOR UPDATE",
         [code, code],
       );
       if (tickets[0]) {
         const ticket = tickets[0];
+        if (ticket.status !== "valid") {
+          await connection.commit();
+          return { valid: false, type: "ticket", status: ticket.status, ticket: { id: ticket.id } };
+        }
         await connection.execute(
           "UPDATE tickets SET status = 'used' WHERE id = ?",
           [ticket.id],

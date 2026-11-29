@@ -27,7 +27,7 @@ export function PageRouter(props) {
     profile: <ProfilePage {...props} />,
     wallet: <WalletPage {...props} />,
     benefits: <BenefitsPage />,
-    notifications: <NotificationsPage />,
+    notifications: <NotificationsPage {...props} />,
   }
   return pages[props.page] || <PublicInfoPage {...props} />
 }

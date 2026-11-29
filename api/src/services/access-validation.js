@@ -10,6 +10,13 @@ export const accessValidationService = {
     );
     if (!validation)
       throw new AppError("Código inválido ou indisponível para acesso.", 404);
+    if (!validation.valid && validation.type === "ticket") {
+      const message =
+        validation.status === "used"
+          ? "Este ingresso já foi utilizado e não pode ser validado novamente."
+          : "Este ingresso está cancelado e não pode ser utilizado.";
+      throw new AppError(message, 409);
+    }
     return validation;
   },
 };

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Button, Card, EmptyState, ListRow, PageHeader } from '../components/ui'
 import { AppIcon } from '../components/icons'
 import { Download, Expand, Printer } from 'lucide-react'
 import { api } from '../services/api'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatPhone, formatPhoneInput } from '../utils/inputFormatters'
+import mascotAureaPark from '../assets/mascote-aurea-park.png'
 
 const openPdf = (url) => window.open(url, '_blank', 'noopener,noreferrer')
 
@@ -13,12 +15,12 @@ const downloadPdf = (url) => {
   link.click()
 }
 
-export function DashboardPage({ profile, tickets, reservations, navigate }) {
+export function DashboardPage({ profile, tickets, reservations, notifications = [], navigate }) {
   const metrics = [
       ['Plano atual', profile.plan?.name || 'Sem plano'],
       ['Ingressos', tickets.length],
       ['Reservas', reservations.length],
-      ['Avisos', '2'],
+      ['Avisos', notifications.filter((notification) => !notification.readAt).length],
     ],
     shortcuts = [
       ['Wallet', 'Minha carteirinha', 'wallet'],
@@ -131,12 +133,24 @@ export function ShopPage({ products, cart, total, addCart, setCart, setModal, se
       <div className="grid">
         {products.map((product) => (
           <Card className="product" key={product.id}>
-            {product.imagePath ? (
-              <img
-                className="catalog-image"
-                src={api.asset(product.imagePath)}
-                alt={product.name}
-              />
+            {product.imagePath || product.imageUrl ? (
+              <button
+                className="product-image-button"
+                onClick={() =>
+                  setModal({
+                    title: product.name,
+                    content: <ProductPreview product={product} />,
+                  })
+                }
+                aria-label={`Ampliar imagem de ${product.name}`}
+              >
+                <img
+                  className="catalog-image"
+                  src={product.imagePath ? api.asset(product.imagePath) : product.imageUrl}
+                  alt={product.name}
+                />
+                <span>Ampliar imagem</span>
+              </button>
             ) : (
               <span className="product-icon">
                 <AppIcon name={product.icon} />
@@ -144,7 +158,7 @@ export function ShopPage({ products, cart, total, addCart, setCart, setModal, se
             )}
             <small>{product.category}</small>
             <h3>{product.name}</h3>
-            <strong>R$ {product.price},00</strong>
+            <strong>R$ {product.price.toFixed(0)},00</strong>
             <p>{product.description || 'Retirada presencial no parque.'}</p>
             <Button onClick={() => addCart(product)}>Adicionar</Button>
           </Card>
@@ -153,9 +167,38 @@ export function ShopPage({ products, cart, total, addCart, setCart, setModal, se
     </>
   )
 }
+
+function ProductPreview({ product }) {
+  const image = product.imagePath ? api.asset(product.imagePath) : product.imageUrl
+  return (
+    <div className="product-preview">
+      <img src={image} alt={product.name} />
+      <small>{product.category}</small>
+      <h3>{product.name}</h3>
+      <p>{product.description || 'Produto disponível para retirada presencial no parque.'}</p>
+    </div>
+  )
+}
 function CartModal({ cart, total, setCart, setModal, setOrders, notify }) {
+  const [submitting, setSubmitting] = useState(false)
+  const formatCurrency = (value) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0))
+
+  const updateQuantity = (id, nextQuantity, stock) => {
+    if (nextQuantity < 1) {
+      setCart((items) => items.filter((item) => item.id !== id))
+      return
+    }
+    if (Number.isFinite(Number(stock)) && nextQuantity > Number(stock)) {
+      notify('Quantidade máxima disponível em estoque atingida.')
+      return
+    }
+    setCart((items) => items.map((item) => (item.id === id ? { ...item, qty: nextQuantity } : item)))
+  }
+
   const checkout = async () => {
-    if (!cart.length) return
+    if (!cart.length || submitting) return
+    setSubmitting(true)
     try {
       const order = await api.orders.create(
         { items: cart.map((item) => ({ productId: item.id, quantity: item.qty })) },
@@ -167,54 +210,55 @@ function CartModal({ cart, total, setCart, setModal, setOrders, notify }) {
       notify('Pedido criado. Acompanhe o status na sua conta.')
     } catch (error) {
       notify(error.message)
+    } finally {
+      setSubmitting(false)
     }
   }
   return (
-    <>
+    <div className="cart-modal">
       {cart.length ? (
-        cart.map((item) => (
-          <ListRow key={item.id}>
-            <span>
-              <b>{item.name}</b>
-              <small>R$ {item.price},00</small>
-            </span>
-            <span>
-              <Button
-                variant="ghost small"
-                onClick={() =>
-                  setCart((items) =>
-                    items.map((current) =>
-                      current.id === item.id
-                        ? { ...current, qty: Math.max(1, current.qty - 1) }
-                        : current
-                    )
-                  )
-                }
-              >
-                <AppIcon name="Minus" size={16} />
-              </Button>{' '}
-              {item.qty}{' '}
-              <Button
-                variant="ghost small"
-                onClick={() =>
-                  setCart((items) =>
-                    items.map((current) =>
-                      current.id === item.id ? { ...current, qty: current.qty + 1 } : current
-                    )
-                  )
-                }
-              >
-                <AppIcon name="Plus" size={16} />
-              </Button>
-            </span>
-          </ListRow>
-        ))
+        <>
+          <div className="cart-intro">
+            <span>{cart.reduce((quantity, item) => quantity + item.qty, 0)} item(ns)</span>
+            <button className="text-button" onClick={() => setCart([])}>Limpar carrinho</button>
+          </div>
+          <div className="cart-items">
+            {cart.map((item) => (
+              <article className="cart-item" key={item.id}>
+                {item.imagePath || item.imageUrl ? (
+                  <img src={item.imagePath ? api.asset(item.imagePath) : item.imageUrl} alt="" />
+                ) : (
+                  <span className="cart-item-icon"><AppIcon name={item.icon} /></span>
+                )}
+                <div className="cart-item-info">
+                  <b>{item.name}</b>
+                  <small>{formatCurrency(item.price)} por unidade</small>
+                  <strong>{formatCurrency(Number(item.price) * item.qty)}</strong>
+                </div>
+                <div className="cart-item-actions">
+                  <div className="quantity-control" aria-label={`Quantidade de ${item.name}`}>
+                    <button onClick={() => updateQuantity(item.id, item.qty - 1, item.stock)} aria-label={`Diminuir ${item.name}`}><AppIcon name="Minus" size={15} /></button>
+                    <span>{item.qty}</span>
+                    <button onClick={() => updateQuantity(item.id, item.qty + 1, item.stock)} aria-label={`Aumentar ${item.name}`}><AppIcon name="Plus" size={15} /></button>
+                  </div>
+                  <button className="remove-item" onClick={() => updateQuantity(item.id, 0, item.stock)}>Remover</button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="cart-summary">
+            <span>Total do pedido</span>
+            <strong>{formatCurrency(total)}</strong>
+          </div>
+          <p className="cart-note">Após confirmar, seu pedido será enviado para a equipe e estará disponível para retirada no parque.</p>
+          <Button onClick={checkout} disabled={submitting}>
+            {submitting ? 'Enviando pedido...' : 'Finalizar pedido'}
+          </Button>
+        </>
       ) : (
-        <p>Seu carrinho está vazio.</p>
+        <EmptyState title="Seu carrinho está vazio" text="Adicione produtos da loja para montar seu pedido." />
       )}
-      <h3>Total: R$ {total},00</h3>
-      <Button onClick={checkout}>Confirmar retirada</Button>
-    </>
+    </div>
   )
 }
 
@@ -320,7 +364,7 @@ function DigitalTicket({ ticket, pdfUrl, onZoom }) {
   )
 }
 
-function DocumentActions({ onZoom, pdfUrl }) {
+function DocumentActions({ onZoom, pdfUrl, hidePrint = false }) {
   return (
     <div className="document-actions">
       {onZoom ? (
@@ -328,9 +372,11 @@ function DocumentActions({ onZoom, pdfUrl }) {
           <Expand size={16} aria-hidden="true" /> Ampliar
         </Button>
       ) : null}
-      <Button variant="ghost small" onClick={() => openPdf(pdfUrl)}>
-        <Printer size={16} aria-hidden="true" /> Imprimir
-      </Button>
+      {!hidePrint ? (
+        <Button variant="ghost small" onClick={() => openPdf(pdfUrl)}>
+          <Printer size={16} aria-hidden="true" /> Imprimir
+        </Button>
+      ) : null}
       <Button variant="small" onClick={() => downloadPdf(`${pdfUrl}?download=1`)}>
         <Download size={16} aria-hidden="true" /> Baixar PDF
       </Button>
@@ -507,7 +553,7 @@ export function ProfilePage({ profile, updateProfile, notify }) {
     </>
   )
 }
-export function WalletPage({ profile, membershipCard, setModal }) {
+export function WalletPage({ profile, membershipCard }) {
   const pdfUrl = api.profile.cardPdf()
   return (
     <>
@@ -516,38 +562,49 @@ export function WalletPage({ profile, membershipCard, setModal }) {
         text="Identificação visual para explorar o fluxo de acesso."
       />
       <MembershipCard profile={profile} membershipCard={membershipCard} />
-      <DocumentActions
-        pdfUrl={pdfUrl}
-        onZoom={() =>
-          setModal({
-            title: 'Aurea ID',
-            content: <MembershipCard profile={profile} membershipCard={membershipCard} />,
-          })
-        }
-      />
+      <div className="membership-actions">
+        <Button variant="ghost small" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" /> Imprimir carteirinha
+        </Button>
+        <DocumentActions
+          pdfUrl={pdfUrl}
+          hidePrint
+        />
+      </div>
     </>
   )
 }
 
 function MembershipCard({ profile, membershipCard }) {
+  const plan = membershipCard?.user?.plan || profile.plan
+  const cardTypes = {
+    jovem: { label: 'JOVEM', theme: 'jovem' },
+    individual: { label: 'INDIVIDUAL', theme: 'individual' },
+    familia: { label: 'FAMÍLIA', theme: 'familia' },
+    'premium-individual': { label: 'PREMIUM INDIVIDUAL', theme: 'premium-individual' },
+    'premium-familia': { label: 'PREMIUM FAMÍLIA', theme: 'premium-familia' },
+  }
+  const cardType = cardTypes[plan?.code] || cardTypes.individual
+  const cardId = `AP-${String(membershipCard?.membership?.id || 0).padStart(8, '0')}`
   return (
-    <div className="id-card">
-      <div>
-        <span>AUREA PARK · ID</span>
-        <i>{profile.name[0]}</i>
-        <h2>{profile.name}</h2>
-        <p>
-          {profile.plan?.name || 'Plano não informado'} · Status{' '}
-          {membershipCard?.membership?.status || 'indisponível'}
-        </p>
-        <small>Aurea ID {membershipCard?.membership?.id || 'indisponível'}</small>
+    <article id="aurea-membership-card" className={`membership-card membership-card--${cardType.theme}`}>
+      <span className="membership-wave membership-wave-one" />
+      <span className="membership-wave membership-wave-two" />
+      <div className="membership-brand"><b>AUREA</b><strong>PARK</strong></div>
+      <span className="membership-mascot" aria-hidden="true">
+        <img src={mascotAureaPark} alt="" />
+      </span>
+      <div className="membership-info">
+        <span className="membership-tier">{cardType.label}</span>
+        <small>Aurea ID <i /></small>
+        <strong>{cardId}</strong>
       </div>
       {membershipCard?.qrCode ? (
-        <div className="qr">
-          <QRCodeSVG value={membershipCard.qrCode} size={132} level="M" includeMargin />
+        <div className="membership-qr">
+          <QRCodeSVG value={membershipCard.qrCode} size={104} level="M" includeMargin />
         </div>
       ) : null}
-    </div>
+    </article>
   )
 }
 export function BenefitsPage() {
@@ -576,24 +633,37 @@ export function BenefitsPage() {
     </>
   )
 }
-export function NotificationsPage() {
+export function NotificationsPage({ notifications = [], setNotifications, notify }) {
+  const markRead = async (notification) => {
+    if (notification.readAt) return
+    try {
+      const updated = await api.notifications.markRead(notification.id)
+      setNotifications?.((items) => items.map((item) => (item.id === updated.id ? updated : item)))
+    } catch (error) {
+      notify?.(error.message)
+    }
+  }
   return (
     <>
       <PageHeader title="Notificações" text="Acompanhe as novidades da sua conta." />
       <Card>
-        <ListRow>
-          <span>
-            <b>Bem-vindo ao Aurea Park</b>
-            <small>Conta · agora</small>
-          </span>
-          <span className="pill">NOVA</span>
-        </ListRow>
-        <ListRow>
-          <span>
-            <b>Confira sua próxima visita</b>
-            <small>Experiência · ontem</small>
-          </span>
-        </ListRow>
+        {notifications.length ? (
+          notifications.map((notification) => (
+            <ListRow key={notification.id}>
+              <button className="notification-row" onClick={() => markRead(notification)}>
+                <span>
+                  <b>{notification.title}</b>
+                  <small>
+                    {notification.message} · {new Date(notification.createdAt).toLocaleString('pt-BR')}
+                  </small>
+                </span>
+                {!notification.readAt ? <span className="pill">NOVA</span> : null}
+              </button>
+            </ListRow>
+          ))
+        ) : (
+          <EmptyState title="Nenhuma notificação" text="As comunicações do parque aparecerão aqui." />
+        )}
       </Card>
     </>
   )

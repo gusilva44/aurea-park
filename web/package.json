@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@zxing/browser": "^0.2.1",
     "lucide-react": "^1.81.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",

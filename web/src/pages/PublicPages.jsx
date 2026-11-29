@@ -11,6 +11,15 @@ const images = {
     'https://images.pexels.com/photos/16533556/pexels-photo-16533556.jpeg?auto=compress&cs=tinysrgb&w=900',
 }
 
+// Edite estes textos quando a história e os marcos oficiais do parque estiverem definidos.
+const parkStory = {
+  purpose: 'Um espaço pensado para reunir pessoas, natureza, lazer e experiências memoráveis.',
+  history:
+    'A história do Aurea Park será contada aqui. Este é o espaço preparado para você inserir a origem do parque, seus valores e os momentos que construíram essa jornada.',
+  commitment:
+    'Queremos que cada visita seja leve, segura e cheia de possibilidades para toda a família.',
+}
+
 export function HomePage({ navigate }) {
   const cards = [
     ['Ticket', 'Ingressos', 'Planeje uma visita especial.', 'tickets'],
@@ -111,7 +120,9 @@ export function PublicInfoPage({ page, navigate, attractions }) {
   return (
     <>
       <PageHeader title={content[0]} text={content[1]} />
-      {page === 'attractions' ? (
+      {page === 'park' ? (
+        <ParkPage />
+      ) : page === 'attractions' ? (
         <div className="grid">
           {attractions.map((item) => (
             <Card key={item.id || item.name}>
@@ -140,6 +151,37 @@ export function PublicInfoPage({ page, navigate, attractions }) {
           </Button>
         </Card>
       )}
+    </>
+  )
+}
+
+function ParkPage() {
+  return (
+    <>
+      <section className="park-intro">
+        <img src={images.water} alt="Área de lazer do Aurea Park" />
+        <div>
+          <span className="eyebrow">CONHEÇA O AUREA PARK</span>
+          <h2>Um lugar para viver bem cada momento.</h2>
+          <p>{parkStory.purpose}</p>
+        </div>
+      </section>
+      <section className="park-story section">
+        <div>
+          <span className="eyebrow">NOSSA HISTÓRIA</span>
+          <h2>Feito para criar boas lembranças.</h2>
+          <p>{parkStory.history}</p>
+        </div>
+        <img src={images.coaster} alt="Atração do Aurea Park" />
+      </section>
+      <section className="park-values section">
+        <img src={images.cabin} alt="Natureza e hospedagem no parque" />
+        <div>
+          <span className="eyebrow">NOSSO COMPROMISSO</span>
+          <h2>Natureza, diversão e acolhimento.</h2>
+          <p>{parkStory.commitment}</p>
+        </div>
+      </section>
     </>
   )
 }

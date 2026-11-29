@@ -20,7 +20,7 @@ export const ticketPdf = asyncHandler(async (req, res) => {
   const pdf = createBrandedPdf({
     title: "Ingresso Aurea Park",
     subtitle: "Documento digital para acesso ao parque",
-    status: ticket.status === "valid" ? "VALIDO" : ticket.status.toUpperCase(),
+    status: { valid: "VALIDO", used: "UTILIZADO", cancelled: "CANCELADO" }[ticket.status],
     fields: [
       { label: "Modalidade", value: ticket.type },
       { label: "Data da visita", value: ticket.date },

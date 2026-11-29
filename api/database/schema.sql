@@ -1,3 +1,4 @@
+-- Active: 1790850489930@@127.0.0.1@3306@aurea_park
 CREATE DATABASE IF NOT EXISTS aurea_park
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
@@ -58,6 +59,7 @@ CREATE TABLE products (
   icon VARCHAR(30),
   image_data LONGBLOB NULL,
   image_mime_type VARCHAR(100) NULL,
+  image_url VARCHAR(500) NULL,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -130,9 +132,20 @@ CREATE TABLE audit_logs (
   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 );
 
+CREATE TABLE notifications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  message TEXT NOT NULL,
+  read_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  INDEX idx_notifications_user_created (user_id, created_at)
+);
+
 INSERT INTO plans (code, name, description, price)
-VALUES ('free', 'Aurea Livre', 'Plano gratuito', 0.00)
-ON DUPLICATE KEY UPDATE code = VALUES(code);
+VALUES ('jovem', 'Aurea Jovem', 'Plano para jovens aproveitarem o parque.', 49.90)
+ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), price = VALUES(price);
 
 INSERT INTO plans (code, name, description, price)
 SELECT 'individual', 'Aurea Individual', 'Plano individual para aproveitar o parque.', 79.90
@@ -142,20 +155,28 @@ INSERT INTO plans (code, name, description, price)
 SELECT 'familia', 'Aurea Família', 'Plano para o núcleo familiar, com gestão de dependentes.', 149.90
 WHERE NOT EXISTS (SELECT 1 FROM plans WHERE code = 'familia');
 
-INSERT INTO products (name, category, description, price, stock, icon)
-SELECT 'Garrafa reutilizável', 'Acessórios', 'Garrafa térmica do Aurea Park.', 29.00, 80, 'Bottle'
+INSERT INTO plans (code, name, description, price)
+SELECT 'premium-individual', 'Aurea Premium Individual', 'Experiência premium individual no parque.', 129.90
+WHERE NOT EXISTS (SELECT 1 FROM plans WHERE code = 'premium-individual');
+
+INSERT INTO plans (code, name, description, price)
+SELECT 'premium-familia', 'Aurea Premium Família', 'Experiência premium para toda a família.', 219.90
+WHERE NOT EXISTS (SELECT 1 FROM plans WHERE code = 'premium-familia');
+
+INSERT INTO products (name, category, description, price, stock, icon, image_url)
+SELECT 'Garrafa reutilizável', 'Acessórios', 'Garrafa térmica do Aurea Park.', 29.00, 80, 'Bottle', 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80'
 WHERE NOT EXISTS (SELECT 1 FROM products WHERE name = 'Garrafa reutilizável');
 
-INSERT INTO products (name, category, description, price, stock, icon)
-SELECT 'Camiseta Aurea Park', 'Institucional', 'Camiseta oficial do parque.', 49.00, 60, 'Shirt'
+INSERT INTO products (name, category, description, price, stock, icon, image_url)
+SELECT 'Camiseta Aurea Park', 'Institucional', 'Camiseta oficial do parque.', 49.00, 60, 'Shirt', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80'
 WHERE NOT EXISTS (SELECT 1 FROM products WHERE name = 'Camiseta Aurea Park');
 
-INSERT INTO products (name, category, description, price, stock, icon)
-SELECT 'Lanche do parque', 'Alimentos', 'Combo de lanche para retirada no parque.', 24.00, 100, 'Sandwich'
+INSERT INTO products (name, category, description, price, stock, icon, image_url)
+SELECT 'Lanche do parque', 'Alimentos', 'Combo de lanche para retirada no parque.', 24.00, 100, 'Sandwich', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80'
 WHERE NOT EXISTS (SELECT 1 FROM products WHERE name = 'Lanche do parque');
 
-INSERT INTO products (name, category, description, price, stock, icon)
-SELECT 'Suco natural', 'Bebidas', 'Suco natural gelado.', 12.00, 120, 'CupSoda'
+INSERT INTO products (name, category, description, price, stock, icon, image_url)
+SELECT 'Suco natural', 'Bebidas', 'Suco natural gelado.', 12.00, 120, 'CupSoda', 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=900&q=80'
 WHERE NOT EXISTS (SELECT 1 FROM products WHERE name = 'Suco natural');
 
 INSERT INTO attractions (name, type, status, opening_hours)
@@ -169,3 +190,7 @@ WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE name = 'Parque aquático');
 INSERT INTO attractions (name, type, status, opening_hours)
 SELECT 'Espaço natureza', 'Natureza', 'Operando', '8h às 18h'
 WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE name = 'Espaço natureza');
+
+SELECT * from users;
+
+update users set role = "gestao" where id = 1;

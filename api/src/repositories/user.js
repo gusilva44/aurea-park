@@ -3,7 +3,7 @@ import { AppError } from "../utils/errors.js";
 
 const userColumns = `
   u.id, u.name, u.email, u.phone, u.role,
-  p.id AS plan_id, p.name AS plan_name,
+  p.id AS plan_id, p.code AS plan_code, p.name AS plan_name,
   m.id AS membership_id, m.qr_code AS membership_qr_code, m.status AS membership_status
 `;
 
@@ -15,7 +15,7 @@ const mapUser = (row) => {
     email: row.email,
     phone: row.phone,
     role: row.role,
-    plan: row.plan_id ? { id: row.plan_id, name: row.plan_name } : null,
+    plan: row.plan_id ? { id: row.plan_id, code: row.plan_code, name: row.plan_name } : null,
     membership: row.membership_id
       ? {
           id: row.membership_id,
@@ -56,7 +56,7 @@ export const userRepository = {
         [name, email, phone || null, passwordHash],
       );
       const [plans] = await connection.execute(
-        "SELECT id FROM plans WHERE code = 'free' AND active = 1",
+        "SELECT id FROM plans WHERE code IN ('jovem', 'free') AND active = 1 ORDER BY code = 'jovem' DESC LIMIT 1",
       );
       if (!plans[0]) throw new Error("Plano gratuito não configurado.");
       await connection.execute(

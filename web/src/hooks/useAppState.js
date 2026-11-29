@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { attractions as initialAttractions, products as initialProducts } from '../data/mockData'
 import { api } from '../services/api'
 
@@ -29,6 +29,7 @@ export function useAppState() {
   const [reservations, setReservations] = useState([])
   const [orders, setOrders] = useState([])
   const [plans, setPlans] = useState([])
+  const [notifications, setNotifications] = useState([])
   const [profile, setProfile] = useState(emptyProfile)
   const [membershipCard, setMembershipCard] = useState(null)
   const [modal, setModal] = useState(null)
@@ -69,13 +70,14 @@ export function useAppState() {
     setPlans(planList)
   }
   const refreshAccount = async () => {
-    const [account, card, ticketList, orderList, reservationList, planList] = await Promise.all([
+    const [account, card, ticketList, orderList, reservationList, planList, notificationList] = await Promise.all([
       api.profile.get(),
       api.profile.card(),
       api.tickets.list(),
       api.orders.list(),
       api.reservations.list(),
       api.plans.list(),
+      api.notifications.list(),
     ])
     setUser(account)
     setProfile(account)
@@ -84,6 +86,7 @@ export function useAppState() {
     setOrders(orderList)
     setReservations(reservationList)
     setPlans(planList)
+    setNotifications(notificationList)
     setMode('client')
     setPage('dashboard')
   }
@@ -104,6 +107,7 @@ export function useAppState() {
     setTickets([])
     setOrders([])
     setReservations([])
+    setNotifications([])
     setModal(null)
   }
   const signIn = async (credentials) => {
@@ -114,17 +118,24 @@ export function useAppState() {
     await api.auth.register(data)
     await refreshAccount()
   }
-  const notify = (message) => {
+  const notify = useCallback((message) => {
     setToast(message)
     window.setTimeout(() => setToast(''), 3000)
-  }
+  }, [])
   const addCart = (product) => {
-    setCart((items) =>
-      items.some((item) => item.id === product.id)
+    const stock = Number(product.stock)
+    setCart((items) => {
+      const current = items.find((item) => item.id === product.id)
+      if (Number.isFinite(stock) && stock <= (current?.qty || 0)) {
+        notify('Você já adicionou a quantidade disponível deste produto.')
+        return items
+      }
+      return current
         ? items.map((item) => (item.id === product.id ? { ...item, qty: item.qty + 1 } : item))
         : [...items, { ...product, qty: 1 }]
-    )
-    notify('Produto adicionado ao carrinho.')
+    })
+    if (!cart.some((item) => item.id === product.id && Number.isFinite(stock) && stock <= item.qty))
+      notify('Produto adicionado ao carrinho.')
   }
 
   useEffect(() => {
@@ -142,6 +153,8 @@ export function useAppState() {
     user,
     authLoading,
     plans,
+    notifications,
+    setNotifications,
     refreshAccount,
     signIn,
     signUp,
