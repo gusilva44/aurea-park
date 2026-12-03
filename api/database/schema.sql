@@ -1,4 +1,4 @@
--- Active: 1790850489930@@127.0.0.1@3306@aurea_park
+-- Active: 1791569524182@@127.0.0.1@3306@aurea_park
 CREATE DATABASE IF NOT EXISTS aurea_park
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
@@ -193,4 +193,6 @@ WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE name = 'Espaço natureza');
 
 SELECT * from users;
 
-update users set role = "gestao" where id = 1;
+update attractions set description = "Lugares de descanço dentro do parque destinado para todos os público, basta antes reservar um chalé no site" where id = 10;
+
+select * from attractions;
