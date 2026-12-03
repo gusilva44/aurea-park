@@ -158,7 +158,7 @@ export function ShopPage({ products, cart, total, addCart, setCart, setModal, se
             )}
             <small>{product.category}</small>
             <h3>{product.name}</h3>
-            <strong>R$ {product.price.toFixed(0)},00</strong>
+            <strong>R$ {product.price.replace('.', ',')}</strong>
             <p>{product.description || 'Retirada presencial no parque.'}</p>
             <Button onClick={() => addCart(product)}>Adicionar</Button>
           </Card>
